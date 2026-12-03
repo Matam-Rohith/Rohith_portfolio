@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon, ArrowUpRight, FileText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Menu, X, Sun, Moon, ArrowUpRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { PROFILE_INFO } from '@/data/portfolioData';
 
 const navItems = [
-  { label: 'About', href: '#about', id: 'about' },
-  { label: 'Experience', href: '#internships', id: 'internships' },
-  { label: 'Projects', href: '#projects', id: 'projects' },
-  { label: 'Skills', href: '#skills', id: 'skills' },
-  { label: 'Certifications', href: '#certifications', id: 'certifications' },
-  { label: 'Contact', href: '#contact', id: 'contact' },
+  { label: 'Home', id: 'home' },
+  { label: 'Projects', id: 'projects' },
+  { label: 'Experience', id: 'internships' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'About', id: 'about' },
+  { label: 'Contact', id: 'contact' },
 ];
 
 const Header = () => {
@@ -17,8 +19,11 @@ const Header = () => {
   const [active, setActive] = useState('home');
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   useEffect(() => {
-    const savedTheme = (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
+    const savedTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
     setTheme(savedTheme);
     document.documentElement.classList.toggle('dark', savedTheme === 'dark');
   }, []);
@@ -31,164 +36,213 @@ const Header = () => {
   };
 
   useEffect(() => {
+    if (location.pathname !== '/') {
+      setActive('projects');
+      return;
+    }
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-      const sections = navItems.map((n) => document.getElementById(n.id)).filter(Boolean);
-      const scrollY = window.scrollY + 140;
+      setIsScrolled(window.scrollY > 16);
+      const scrollY = window.scrollY + 150;
+      const sections = navItems.map((n) => document.getElementById(n.id));
       for (let i = sections.length - 1; i >= 0; i--) {
-        const el = sections[i]!;
-        if (el.offsetTop <= scrollY) {
+        const el = sections[i];
+        if (el && el.offsetTop <= scrollY) {
           setActive(navItems[i].id);
           return;
         }
       }
       if (window.scrollY < 200) setActive('home');
     };
+
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [location.pathname]);
 
-  const scrollTo = (id: string) => {
-    setIsMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  // Lock body scroll & handle Escape when mobile drawer is open
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      document.body.style.overflow = '';
+      return;
     }
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
+
+  const handleNavClick = (id: string) => {
+    setIsMobileMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate(`/#${id}`);
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'py-3.5 glass shadow-sm shadow-slate-900/5 dark:shadow-black/20 border-b border-slate-200/80 dark:border-slate-800/80'
-          : 'py-5 bg-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Zone 1: Brand Wordmark with subtle status */}
+    <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+      <div
+        className={`max-w-[1280px] mx-auto pointer-events-auto rounded-2xl transition-all duration-200 border ${
+          isScrolled
+            ? 'bg-white/85 dark:bg-[#0D111B]/85 backdrop-blur-md border-slate-200/90 dark:border-[#253044] shadow-sm shadow-slate-950/5 dark:shadow-black/30'
+            : 'bg-white/70 dark:bg-[#0D111B]/70 backdrop-blur-md border-slate-200/70 dark:border-[#253044]/70'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-4 sm:gap-8 px-4 sm:px-5 h-14">
+          {/* Zone 1: Brand Monogram + Name */}
           <a
             href="#home"
-            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg p-1"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('home');
+            }}
+            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
-              <span className="text-white text-xs font-bold font-display">MR</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight text-gray-900 dark:text-white font-display">
-                Matam Rohith
-              </span>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5 -mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Available for Roles
-              </span>
-            </div>
+            <span className="font-display font-bold text-base tracking-tight text-indigo-600 dark:text-[#818CF8]">
+              {PROFILE_INFO.monogram}
+            </span>
+            <span className="hidden sm:inline font-display font-semibold text-sm text-slate-900 dark:text-[#F8FAFC]">
+              {PROFILE_INFO.name}
+            </span>
           </a>
 
-          {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80 backdrop-blur-md">
+          {/* Zone 2: Desktop Navigation */}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
             {navItems.map((item) => {
               const isActive = active === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => scrollTo(item.id)}
-                  className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all duration-200 whitespace-nowrap ${
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative px-3 py-1.5 text-sm font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-white dark:bg-indigo-600/30 text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/50 dark:border-indigo-500/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'text-slate-900 dark:text-[#F8FAFC]'
+                      : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-indicator"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute left-3 right-3 -bottom-0.5 h-[2px] rounded-full bg-indigo-600 dark:bg-[#818CF8]"
+                    />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Zone 3: Actions */}
-          <div className="flex items-center gap-2.5">
-            {/* Theme Toggle Button */}
+          {/* Zone 3: Theme Toggle, Resume CTA & Mobile Trigger */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={toggleTheme}
-              aria-label="Toggle visual theme"
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 transition-all hover:scale-105"
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-[#253044] bg-slate-50 dark:bg-[#111827] text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F8FAFC] hover:border-slate-300 dark:hover:border-[#3B4C6B] transition-colors duration-150"
             >
-              {theme === 'light' ? (
-                <Moon className="w-4 h-4 text-slate-700" />
-              ) : (
+              {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-700" />
               )}
             </button>
 
-            {/* Resume Link */}
             <a
-              href="https://drive.google.com/file/d/13jCvjh85efBynPjkjZyho01H79My-U4m/view?usp=sharing"
+              href={PROFILE_INFO.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all duration-200 shadow-sm"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 dark:bg-[#818CF8] dark:hover:bg-indigo-400 text-white dark:text-[#080B12] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
-              <FileText className="w-3.5 h-3.5" />
-              Resume
+              <span>Resume</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
 
-            {/* Hire Me CTA */}
-            <Button
-              size="sm"
-              onClick={() => scrollTo('contact')}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-1.5 h-8 rounded-xl shadow-sm hover:shadow-indigo-500/25 transition-all duration-200"
-            >
-              Contact
-              <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
-            </Button>
-
-            {/* Mobile Hamburger Menu Toggle */}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle navigation menu"
-              className="md:hidden p-2 rounded-xl text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 dark:border-[#253044] bg-slate-50 dark:bg-[#111827] text-slate-800 dark:text-[#F8FAFC]"
             >
               {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
-
-        {/* Mobile Dropdown Menu */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden mt-3 p-4 rounded-2xl glass-card border border-slate-200 dark:border-slate-800 flex flex-col gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollTo(item.id)}
-                className={`text-left px-3 py-2 text-sm font-medium rounded-xl transition-colors ${
-                  active === item.id
-                    ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex gap-2">
-              <a
-                href="https://drive.google.com/file/d/13jCvjh85efBynPjkjZyho01H79My-U4m/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                Resume PDF
-              </a>
-              <Button
-                size="sm"
-                onClick={() => scrollTo('contact')}
-                className="flex-1 bg-indigo-600 text-white text-xs font-semibold py-2 rounded-xl"
-              >
-                Contact Me
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Accessible Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 top-[76px] bg-slate-950/60 backdrop-blur-sm md:hidden pointer-events-auto"
+              aria-hidden="true"
+            />
+            <motion.div
+              id="mobile-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="md:hidden relative mt-2 max-w-[1280px] mx-auto rounded-2xl border border-slate-200 dark:border-[#253044] bg-white dark:bg-[#111827] p-4 shadow-xl pointer-events-auto"
+            >
+              <div className="flex flex-col gap-1">
+                {navItems.map((item) => {
+                  const isActive = active === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      className={`w-full text-left px-3.5 py-3 rounded-xl text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-indigo-50 dark:bg-[#172033] text-indigo-600 dark:text-[#818CF8]'
+                          : 'text-slate-700 dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#172033]/60 hover:text-slate-900 dark:hover:text-[#F8FAFC]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-3 pt-3 border-t border-slate-200 dark:border-[#253044]">
+                <a
+                  href={PROFILE_INFO.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-xl bg-indigo-600 dark:bg-[#818CF8] text-white dark:text-[#080B12]"
+                >
+                  <span>View Resume (PDF)</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

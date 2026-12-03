@@ -1,224 +1,147 @@
-import { useEffect, useRef, useState } from 'react';
-import { Mail, Phone, MapPin, Github, Linkedin, Download, Copy, Check, ExternalLink, MessageSquare } from 'lucide-react';
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail, MapPin } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { PROFILE_INFO } from '@/data/portfolioData';
 
 const Contact = () => {
-  const sectionRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const elements = sectionRef.current?.querySelectorAll('.animate-on-scroll');
-    elements?.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const copyEmail = () => {
-    navigator.clipboard.writeText('matamrohith01@gmail.com');
-    setCopied(true);
-    toast.success('Email copied to clipboard: matamrohith01@gmail.com');
-    setTimeout(() => setCopied(false), 2000);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE_INFO.email);
+      setCopied(true);
+      toast.success(`Copied ${PROFILE_INFO.email}`);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Unable to copy automatically. Please use the email link.');
+    }
   };
 
   return (
-    <section id="contact" ref={sectionRef} className="py-24 bg-white dark:bg-[#090A10] relative overflow-hidden border-t border-slate-100 dark:border-slate-800/60">
-      
-      {/* Background glow meshes */}
-      <div className="glow-mesh top-1/3 left-1/4 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-600/5" />
-      <div className="glow-mesh bottom-10 right-1/4 w-80 h-80 bg-sky-500/5 dark:bg-sky-600/5" />
+    <section
+      id="contact"
+      className="py-24 lg:py-28 bg-[#F8FAFC] dark:bg-[#080B12] border-t border-slate-200 dark:border-[#253044] relative overflow-hidden"
+    >
+      {/* Subtle radial accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[36rem] h-[18rem] rounded-full bg-indigo-500/10 dark:bg-[#818CF8]/[0.07] blur-[110px]"
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-16 animate-on-scroll">
-          <div className="section-tag justify-center">
-            <span className="section-tag-dot" />
-            <span>Initiate Collaboration</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white font-display">
-            Let's Discuss <span className="text-gradient">Opportunities</span>
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 max-w-2xl mx-auto">
-            Available for Software Engineer (SDE), QA/SDET, and Applied AI roles starting 2026. Reach out directly through your preferred channel.
-          </p>
-        </div>
-
-        {/* Highlight Primary Contact Banner */}
-        <div className="max-w-4xl mx-auto mb-10 animate-on-scroll">
-          <div className="p-8 sm:p-10 rounded-3xl glass-card border border-indigo-200/90 dark:border-indigo-500/30 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-indigo-500/10 via-sky-500/5 to-transparent rounded-full blur-2xl pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-5 text-center md:text-left flex-col md:flex-row">
-                <div className="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 flex-shrink-0">
-                  <Mail className="w-8 h-8" />
-                </div>
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold mb-1">
-                    Primary Direct Email
-                  </div>
-                  <div className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display select-all">
-                    matamrohith01@gmail.com
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Direct mailbox for full-time opportunities, technical interviews, and inquiries.
-                  </div>
-                </div>
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="surface-card p-6 sm:p-10 lg:p-12"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Left Column: Primary Pitch & Email Actions (7 cols) */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-[0.08em] text-indigo-600 dark:text-[#818CF8]">
+                  06 · Contact
+                </p>
+                <h2 className="section-heading font-display font-bold text-slate-900 dark:text-[#F8FAFC]">
+                  Let&apos;s work together.
+                </h2>
               </div>
 
-              <div className="flex items-center gap-3 w-full md:w-auto">
+              <p className="text-[15px] sm:text-base text-slate-600 dark:text-[#94A3B8] leading-relaxed max-w-2xl">
+                I&apos;m currently exploring entry-level opportunities in software development,
+                technical support, IT service management and related technology roles. I&apos;m open
+                to discussing opportunities where I can apply my skills, continue learning and
+                contribute to meaningful projects.
+              </p>
+
+              {/* Email & Copy */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
-                  href="mailto:matamrohith01@gmail.com"
-                  className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition-all hover:scale-[1.02]"
+                  href={`mailto:${PROFILE_INFO.email}`}
+                  className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 dark:bg-[#818CF8] dark:hover:bg-indigo-400 text-white dark:text-[#080B12] transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>Send Email</span>
+                  <span>{PROFILE_INFO.email}</span>
                 </a>
-                <Button
-                  variant="outline"
+
+                <button
+                  type="button"
                   onClick={copyEmail}
-                  className="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 h-auto rounded-xl border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-400"
+                  className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] rounded-xl text-xs font-semibold border border-slate-300 dark:border-[#253044] bg-white dark:bg-[#0D111B] text-slate-800 dark:text-[#F8FAFC] hover:border-indigo-500 dark:hover:border-[#818CF8] transition-colors"
                 >
-                  {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                  <span>{copied ? 'Copied!' : 'Copy Address'}</span>
-                </Button>
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-600 dark:text-[#4ADE80]" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Links, Resume & Availability (5 cols) */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="rounded-xl border border-slate-200 dark:border-[#253044] bg-slate-50 dark:bg-[#0D111B] p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-indigo-600 dark:text-[#38BDF8] mt-0.5 shrink-0" />
+                  <div className="text-xs space-y-0.5">
+                    <div className="font-semibold text-slate-900 dark:text-[#F8FAFC]">
+                      {PROFILE_INFO.location}
+                    </div>
+                    <div className="text-slate-600 dark:text-[#94A3B8]">
+                      {PROFILE_INFO.relocation}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-200 dark:border-[#253044] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <a
+                    href={PROFILE_INFO.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-200 dark:border-[#253044] bg-white dark:bg-[#111827] text-xs font-medium text-slate-800 dark:text-[#F8FAFC] hover:border-indigo-500 dark:hover:border-[#818CF8] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Linkedin className="w-4 h-4 text-indigo-600 dark:text-[#818CF8]" />
+                      LinkedIn
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                  </a>
+
+                  <a
+                    href={PROFILE_INFO.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-slate-200 dark:border-[#253044] bg-white dark:bg-[#111827] text-xs font-medium text-slate-800 dark:text-[#F8FAFC] hover:border-indigo-500 dark:hover:border-[#818CF8] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Github className="w-4 h-4 text-indigo-600 dark:text-[#818CF8]" />
+                      GitHub
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                  </a>
+                </div>
+
+                <a
+                  href={PROFILE_INFO.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 dark:border-[#253044] bg-white dark:bg-[#111827] hover:border-indigo-500 dark:hover:border-[#818CF8] text-xs font-semibold text-slate-900 dark:text-[#F8FAFC] transition-colors"
+                >
+                  <Download className="w-4 h-4 text-indigo-600 dark:text-[#38BDF8]" />
+                  <span>Download Resume (PDF)</span>
+                </a>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Multi-channel Connection Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto animate-on-scroll">
-          
-          {/* Card 1: Direct Phone & WhatsApp */}
-          <div className="p-6 rounded-2xl glass-card border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between hover:border-indigo-400 dark:hover:border-indigo-500/40 transition-all">
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
-                <Phone className="w-5 h-5" />
-              </div>
-              <div className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                Phone & Messaging
-              </div>
-              <div className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                +91 8500276433
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Available for phone interviews and instant discussions.
-              </div>
-            </div>
-
-            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-2">
-              <a
-                href="tel:+918500276433"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call Directly</span>
-              </a>
-              <a
-                href="https://wa.me/918500276433"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-600 text-emerald-600 hover:text-white border border-emerald-500/20 text-xs font-semibold transition-all"
-              >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>Chat on WhatsApp</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Card 2: Professional Networks */}
-          <div className="p-6 rounded-2xl glass-card border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between hover:border-indigo-400 dark:hover:border-indigo-500/40 transition-all">
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
-                <Linkedin className="w-5 h-5" />
-              </div>
-              <div className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                Professional Presence
-              </div>
-              <div className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                LinkedIn & GitHub
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Explore engineering repositories, activity, and recommendations.
-              </div>
-            </div>
-
-            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-2">
-              <a
-                href="https://www.linkedin.com/in/matam-rohith-1418ab1b4/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#0A66C2]/10 hover:bg-[#0A66C2] text-[#0A66C2] hover:text-white border border-[#0A66C2]/20 text-xs font-semibold transition-all"
-              >
-                <Linkedin className="w-3.5 h-3.5" />
-                <span>Connect on LinkedIn</span>
-              </a>
-              <a
-                href="https://github.com/Matam-Rohith"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-900/10 dark:bg-slate-800 hover:bg-slate-900 text-slate-900 dark:text-slate-200 hover:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold transition-all"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>GitHub Repositories</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Card 3: Location & Resume */}
-          <div className="p-6 rounded-2xl glass-card border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between hover:border-indigo-400 dark:hover:border-indigo-500/40 transition-all">
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                Location & Mobility
-              </div>
-              <div className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                Telangana, India
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Open to Bangalore, Hyderabad, Pune, NCR & Remote arrangements.
-              </div>
-            </div>
-
-            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-2">
-              <a
-                href="https://drive.google.com/file/d/13jCvjh85efBynPjkjZyho01H79My-U4m/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition-all"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Resume (PDF)</span>
-              </a>
-              <a
-                href="https://www.credly.com/users/matam-rohith"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Credly Transcripts</span>
-              </a>
-            </div>
-          </div>
-
-        </div>
-
+        </motion.div>
       </div>
     </section>
   );

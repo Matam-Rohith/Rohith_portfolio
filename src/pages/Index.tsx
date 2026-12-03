@@ -1,53 +1,52 @@
-import { useEffect } from 'react';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Header from '@/components/Header';
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
-import About from '@/components/About';
-import Internships from '@/components/Internships';
 import Projects from '@/components/Projects';
+import Internships from '@/components/Internships';
 import Skills from '@/components/Skills';
-import Qualifications from '@/components/Qualifications';
+import About from '@/components/About';
 import Certifications from '@/components/Certifications';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import { ROLE_FILTERS, type PortfolioRole } from '@/data/portfolioData';
+
+const validRoles = new Set<PortfolioRole>(ROLE_FILTERS.map((r) => r.id));
 
 const Index = () => {
-  useEffect(() => {
-    const handleScroll = () => {
-      const elements = document.querySelectorAll('.animate-on-scroll:not(.visible)');
-      const viewportBottom = window.innerHeight - 80;
+  const [searchParams, setSearchParams] = useSearchParams();
 
-      elements.forEach((element) => {
-        const top = element.getBoundingClientRect().top;
-        if (top < viewportBottom) {
-          element.classList.add('visible');
-        }
-      });
-    };
+  const selectedRole: PortfolioRole = useMemo(() => {
+    const param = searchParams.get('role') as PortfolioRole | null;
+    return param && validRoles.has(param) ? param : 'all';
+  }, [searchParams]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    // Initial check on mount
-    handleScroll();
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const handleRoleChange = (role: PortfolioRole) => {
+    const next = new URLSearchParams(searchParams);
+    if (role === 'all') {
+      next.delete('role');
+    } else {
+      next.set('role', role);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#08090E] text-slate-900 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#080B12] text-slate-900 dark:text-[#F8FAFC] transition-colors duration-200 antialiased">
       <Header />
       <Navigation />
-      
+
       <main>
         <Hero />
-        <About />
+        <Projects selectedRole={selectedRole} onRoleChange={handleRoleChange} />
         <Internships />
-        <Projects />
-        <Skills />
-        <Qualifications />
+        <Skills selectedRole={selectedRole} />
+        <About />
         <Certifications />
         <Contact />
       </main>
-      
+
       <Footer />
     </div>
   );

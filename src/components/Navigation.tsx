@@ -6,23 +6,20 @@ const Navigation = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 400);
+      setShowScrollTop(window.scrollY > 520);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   if (!showScrollTop) return null;
 
   return (
     <button
-      onClick={scrollToTop}
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Scroll back to top"
-      className="fixed bottom-6 right-6 z-40 p-3 rounded-full glass-card border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:text-white hover:bg-indigo-600 dark:hover:bg-indigo-600 shadow-lg hover:shadow-indigo-500/25 hover:scale-110 transition-all duration-300 animate-in fade-in zoom-in-75"
+      className="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-xl border border-slate-300 dark:border-[#253044] bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md text-slate-700 dark:text-[#F8FAFC] hover:border-indigo-500 dark:hover:border-[#818CF8] inline-flex items-center justify-center shadow-md transition-colors duration-150"
     >
       <ArrowUp className="w-4 h-4" />
     </button>
